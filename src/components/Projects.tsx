@@ -22,6 +22,7 @@ export default function Projects() {
             key={project.id}
             id={`project-${project.id}`}
             tabIndex={-1}
+            data-spotlight
             aria-labelledby={`project-heading-${project.id}`}
             className={`project-row project-${project.id}`}
           >
@@ -44,6 +45,7 @@ export default function Projects() {
             </div>
             <div
               className="coverage-map"
+              data-tilt
               aria-label={`${project.name} testing focus`}
             >
               <div className="coverage-top">
@@ -57,8 +59,8 @@ export default function Projects() {
                       <span className="node-dot" />
                       {item}
                     </span>
-                    {i < 2 &&
-                      (project.id === "offerlanded" ? (
+                    {i < project.map.length - 1 &&
+                      (project.flow === "row" ? (
                         <ArrowRight size={15} aria-hidden="true" />
                       ) : (
                         <ArrowDown size={15} aria-hidden="true" />
@@ -66,13 +68,7 @@ export default function Projects() {
                   </div>
                 ))}
               </div>
-              <div className="coverage-bottom">
-                {project.id === "getchatly"
-                  ? "Consistency across models & devices"
-                  : project.id === "offerlanded"
-                    ? "Two perspectives. One shared journey."
-                    : "Reliability with privacy in mind"}
-              </div>
+              <div className="coverage-bottom">{project.coverageNote}</div>
             </div>
           </article>
         ))}

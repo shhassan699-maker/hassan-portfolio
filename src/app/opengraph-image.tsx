@@ -56,7 +56,7 @@ export default function Image() {
           color: "#606762",
         }}
       >
-        Web & mobile / API validation / AI-feature testing · Islamabad, Pakistan
+        2+ years · Web & mobile / API validation / AI-feature testing · Islamabad
       </div>
     </div>,
     size,

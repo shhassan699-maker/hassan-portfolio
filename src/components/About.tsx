@@ -1,3 +1,4 @@
+import RevealWords from "./RevealWords";
 export default function About() {
   return (
     <section
@@ -11,15 +12,21 @@ export default function About() {
           <span>04</span> BEHIND THE TEST CASES
         </p>
         <h2 id="about-title">
-          Curious about products.
-          <br />
-          Careful with the details.
+          <RevealWords
+            lines={["Curious about products.", "Careful with the details."]}
+          />
         </h2>
       </div>
       <div className="about-copy">
         <p>
-          I enjoy exploring products, finding overlooked issues, and helping
-          teams ship software that works well for users.
+          I enjoy exploring products, finding the issues others miss, and
+          helping teams ship software that works well for the people using it.
+        </p>
+        <p>
+          Over the past two years, I’ve tested and helped ship more than 50
+          web, Android, and iOS apps, from AI chat platforms to telemedicine.
+          My goal on every release is simple: catch the bugs before your users
+          do.
         </p>
         <p>
           I work closely with developers and designers, and I care about

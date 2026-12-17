@@ -6,6 +6,7 @@ test("walkthrough runs once, pauses, resumes, and resets without moving focus", 
 }) => {
   await page.clock.install();
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
   const steps = page.locator(".workflow-steps");
   const play = page.getByRole("button", { name: "Play walkthrough" });
   await play.click();
@@ -154,6 +155,15 @@ for (const width of [360, 390, 768, 1440]) {
           transform: getComputedStyle(element).transform,
         })),
     ).toEqual({ animation: "none", opacity: "1", transform: "none" });
+    // The toolkit band stops and shows one wrapped, readable list.
+    const tracks = page.locator(".marquee-track");
+    await expect(tracks.first()).toBeVisible();
+    await expect(tracks.nth(1)).toBeHidden();
+    expect(
+      await tracks
+        .first()
+        .evaluate((element) => getComputedStyle(element).animationName),
+    ).toBe("none");
     await page
       .getByRole("button", { name: "Invalid email", exact: true })
       .click();
@@ -203,3 +213,165 @@ for (const width of [360, 390, 768, 1440]) {
     });
   });
 }
+
+test("stats count up to their real values and stay accessible", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const stats = page.locator(".hero-stats");
+  for (const value of ["2+", "50+", "3"])
+    await expect(stats.locator("dd", { hasText: value })).toHaveCount(1);
+  await stats.evaluate((element) =>
+    Promise.all(
+      element
+        .getAnimations({ subtree: true })
+        .map((animation) => animation.finished),
+    ),
+  );
+  expect(
+    await page
+      .locator(".count")
+      .evaluateAll((elements) =>
+        elements.map(
+          (element) =>
+            getComputedStyle(element).getPropertyValue("--num").trim() +
+            element.getAttribute("data-suffix"),
+        ),
+      ),
+  ).toEqual(["2+", "50+", "3"]);
+});
+
+test("split headings keep their accessible names", async ({ page }) => {
+  await page.goto("/");
+  for (const name of [
+    "Real products. Thoughtful testing.",
+    "Coverage with purpose.",
+    "One journey. Different conditions.",
+    "Curious about products. Careful with the details.",
+    "Let’s build confidence in your next release.",
+  ])
+    await expect(
+      page.getByRole("heading", { level: 2, name, exact: true }),
+    ).toHaveCount(1);
+});
+
+test("magnetic controls follow a fine pointer and settle back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
+  const button = page.getByRole("link", { name: "View selected work" });
+  const box = (await button.boundingBox())!;
+  await page.mouse.move(box.x + box.width - 4, box.y + box.height - 4);
+  await expect
+    .poll(() =>
+      button.evaluate((element) => element.style.getPropertyValue("--mx")),
+    )
+    .not.toBe("");
+  await page.mouse.move(5, 5);
+  await expect
+    .poll(() =>
+      button.evaluate((element) => element.style.getPropertyValue("--mx")),
+    )
+    .toBe("");
+});
+
+test("reduced motion shows final stats without movement effects", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const count = page.locator(".count").nth(1);
+  expect(
+    await count.evaluate((element) => ({
+      animation: getComputedStyle(element).animationName,
+      value: getComputedStyle(element).getPropertyValue("--num").trim(),
+    })),
+  ).toEqual({ animation: "none", value: "50" });
+  const button = page.getByRole("link", { name: "View selected work" });
+  const box = (await button.boundingBox())!;
+  await page.mouse.move(box.x + box.width - 4, box.y + box.height - 4);
+  await page.waitForTimeout(100);
+  expect(
+    await button.evaluate((element) => getComputedStyle(element).translate),
+  ).toBe("none");
+});
+
+test("title sequence plays once per session, never blocks input, and clears itself", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const intro = page.locator(".intro");
+  await expect(intro).toBeVisible();
+  // Decorative and non-blocking: the page underneath stays usable.
+  await expect(intro).toHaveAttribute("aria-hidden", "true");
+  expect(
+    await intro.evaluate((element) => getComputedStyle(element).pointerEvents),
+  ).toBe("none");
+  await page.getByRole("link", { name: "View selected work" }).hover();
+  await expect(intro).toBeHidden({ timeout: 4000 });
+  // Same session: straight to content.
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-intro", "skip");
+  await expect(intro).toBeHidden();
+});
+
+test("any input cuts the title sequence without moving the page", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".intro")).toBeVisible();
+  const play = page.getByRole("button", { name: "Play walkthrough" });
+  const before = await play.boundingBox();
+  await page.keyboard.press("Shift");
+  await expect(page.locator("html")).toHaveAttribute("data-intro", "cut");
+  await expect(page.locator(".intro")).toBeHidden();
+  // The hero keeps its own timing: no jump under the pointer.
+  expect(await play.boundingBox()).toEqual(before);
+});
+
+test("kinetic headline and manifesto read as plain sentences", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Software quality, examined from every angle.",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.locator(".manifesto-text")).toHaveText(
+    "Users never read the release notes. They just feel whether it works. I test the paths they take, the edge cases they stumble into, and the details nobody asked about.",
+  );
+  // Scrubbed to the end, every word is fully lit.
+  const text = page.locator(".manifesto-text");
+  await text.evaluate((element) =>
+    window.scrollTo(0, element.getBoundingClientRect().top + scrollY - 120),
+  );
+  await expect
+    .poll(() =>
+      page
+        .locator(".scrub:not(.scrub-key)")
+        .last()
+        .evaluate((element) => getComputedStyle(element).color),
+    )
+    .toBe("rgb(243, 241, 234)");
+});
+
+test("reduced motion: no title sequence or cursor lens, manifesto fully lit", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".intro")).toBeHidden();
+  await expect(page.locator(".cursor-lens")).toBeHidden();
+  expect(
+    await page
+      .locator(".scrub:not(.scrub-key)")
+      .first()
+      .evaluate((element) => getComputedStyle(element).color),
+  ).toBe("rgb(243, 241, 234)");
+});

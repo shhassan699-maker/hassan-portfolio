@@ -1,5 +1,6 @@
 import { ArrowDownToLine } from "lucide-react";
 import { profile } from "@/data/portfolio";
+import RollText from "./RollText";
 export default function ResumeLink({
   className = "button button-secondary",
   children = "Download resume",
@@ -12,8 +13,9 @@ export default function ResumeLink({
       className={className}
       href={profile.resume}
       download="hassan-sheikh-resume.pdf"
+      data-magnetic
     >
-      {children}
+      <RollText>{children}</RollText>
       <ArrowDownToLine size={16} aria-hidden="true" />
     </a>
   );

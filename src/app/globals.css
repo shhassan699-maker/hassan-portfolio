@@ -280,7 +280,7 @@ main[tabindex]:focus {
   margin-top: 28px;
   font-weight: 530;
 }
-.hero h1 > span {
+.hero h1 .accent {
   color: var(--accent);
 }
 .hero-description {
@@ -331,6 +331,34 @@ main[tabindex]:focus {
 .button:active,
 .text-action:active {
   transform: translateY(1px);
+}
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  margin: 34px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  max-width: 520px;
+}
+.hero-stats div {
+  display: flex;
+  flex-direction: column;
+}
+.hero-stats dd {
+  order: -1;
+  margin: 0;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--accent);
+}
+.hero-stats dt {
+  margin-top: 6px;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--muted);
+  max-width: 130px;
 }
 .location {
   display: flex;
@@ -1693,6 +1721,17 @@ h2 {
     padding-inline: 14px;
     gap: 9px;
   }
+  .hero-stats {
+    gap: 22px;
+    margin-top: var(--space-3);
+    padding-top: 18px;
+  }
+  .hero-stats dd {
+    font-size: 28px;
+  }
+  .hero-stats dt {
+    font-size: 11px;
+  }
   .location {
     margin-top: 18px;
     font-size: var(--text-xs);
@@ -2019,5 +2058,281 @@ h2 {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Premium layer: hero backdrop, headline masks, scroll progress, toolkit band,
+   pointer spotlight, and primary-button sheen. Motion lives in motion.css.
+   ------------------------------------------------------------------------- */
+main {
+  position: relative;
+}
+/* Dotted engineering grid with a soft teal glow behind the hero. */
+main::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(1000px, 100vh + 200px);
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 78% 18%, rgb(24 87 78 / 0.09), transparent 42%),
+    radial-gradient(rgb(37 43 41 / 0.14) 1px, transparent 1.3px);
+  background-size:
+    100% 100%,
+    24px 24px;
+  mask-image: radial-gradient(
+    ellipse 70% 80% at 75% 25%,
+    #000 15%,
+    transparent 72%
+  );
+}
+.hero h1 {
+  position: relative;
+}
+.hero-line {
+  display: block;
+  overflow: clip;
+  /* Room for descenders inside the reveal mask. */
+  padding-bottom: 0.09em;
+  margin-bottom: -0.09em;
+}
+.hero-line > span {
+  display: inline-block;
+}
+/* A one-time "scan" across the headline: quality, examined. */
+.hero h1::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent) 30%,
+    #3c9a8c 50%,
+    var(--accent) 70%,
+    transparent
+  );
+  box-shadow: 0 0 18px 3px rgb(24 87 78 / 0.28);
+}
+
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), #3c9a8c);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.toolkit {
+  padding-block: 26px;
+  border-bottom: 1px solid var(--border);
+}
+.toolkit-inner {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.toolkit-label {
+  flex-shrink: 0;
+  margin: 0;
+  font-weight: 500;
+  color: var(--accent);
+}
+.marquee {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+}
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.marquee-track li {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  color: var(--ink);
+}
+.marquee-track li::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-inline: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.55;
+}
+
+.button-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.12) inset,
+    0 10px 24px -12px rgb(24 87 78 / 0.7);
+}
+.button-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.2) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 700ms var(--ease);
+  pointer-events: none;
+}
+.button-primary:hover::after {
+  transform: translateX(120%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-spotlight] {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-spotlight]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--radius-lg);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 420ms var(--ease);
+    background: radial-gradient(
+      460px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgb(24 87 78 / 0.075),
+      transparent 65%
+    );
+  }
+  [data-spotlight]:hover::before {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1101px) {
+  .project-row[data-spotlight]::before {
+    inset: 0 -24px;
+  }
+}
+
+@media (max-width: 759px) {
+  .toolkit {
+    padding-block: 20px;
+  }
+  .toolkit-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .marquee {
+    width: 100%;
+  }
+  .marquee-track li {
+    font-size: 12px;
+  }
+  .marquee-track li::after {
+    margin-inline: 16px;
+  }
+}
+
+/* Advanced motion: static styles (keyframes and timing live in motion.css). */
+@property --num {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.count {
+  display: inline-block;
+  min-width: calc(var(--chars, 2) * 1ch);
+  font-variant-numeric: tabular-nums;
+  --num: var(--to);
+  counter-reset: num var(--num);
+}
+.count::after {
+  content: counter(num) attr(data-suffix);
+}
+.word {
+  display: inline-block;
+  vertical-align: top;
+  /* Clip vertically only, so glyph overhangs are never cut. */
+  overflow: visible clip;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.word > span {
+  display: inline-block;
+}
+[data-magnetic][data-magnetic] {
+  translate: var(--mx, 0px) var(--my, 0px);
+  transition:
+    background var(--motion),
+    border-color var(--motion),
+    color var(--motion),
+    transform var(--motion),
+    translate 420ms var(--ease);
+}
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  transition: transform 520ms var(--ease);
+}
+.experience-row {
+  position: relative;
+}
+/* Timeline segment from each role's dot to the next; draws with scroll. */
+.experience-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 46px;
+  bottom: -46px;
+  width: 1px;
+  background: linear-gradient(var(--accent), #3c9a8c);
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.timeline-dot {
+  z-index: 1;
+  background: var(--background);
+}
+.site-header[data-scrolled="true"] {
+  background: rgb(250 249 246 / 0.93);
+  backdrop-filter: saturate(1.6) blur(20px);
+  -webkit-backdrop-filter: saturate(1.6) blur(20px);
+}
+@media (max-width: 759px) {
+  .experience-row::after {
+    display: none;
   }
 }

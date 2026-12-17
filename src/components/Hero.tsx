@@ -1,7 +1,16 @@
+import type { CSSProperties } from "react";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import ResumeLink from "./ResumeLink";
 import Workflow from "./Workflow";
-import { projects } from "@/data/portfolio";
+import KineticHeadline from "./KineticHeadline";
+import RollText from "./RollText";
+import { profile, projects } from "@/data/portfolio";
+const stats = [
+  { label: "Years in QA", value: profile.experience.replace(" years", "") },
+  { label: "Apps tested & shipped", value: profile.appsTested },
+  { label: "Platforms: web, Android, iOS", value: "3" },
+];
+
 export default function Hero() {
   return (
     <section id="home" className="hero container" aria-labelledby="hero-title">
@@ -10,27 +19,51 @@ export default function Hero() {
           <span className="label-line" /> MUHAMMAD HASSAN SHEIKH · SQA ENGINEER
         </p>
         <h1 id="hero-title">
-          Software quality,
-          <br />
-          examined from
-          <br />
-          <span>every angle.</span>
+          <KineticHeadline />
         </h1>
         <p className="hero-description">
-          I’m Muhammad Hassan Sheikh, an SQA Engineer testing web, mobile, APIs,
-          and AI-driven experiences. I turn complex user journeys into clear
-          test coverage and actionable bug reports.
+          I’m Muhammad Hassan Sheikh, an SQA Engineer with{" "}
+          {profile.experience} of experience testing web, mobile, APIs, and
+          AI-driven products. I find the issues others miss and catch bugs
+          before your users do, so every release ships with confidence.
         </p>
         <div className="hero-actions">
-          <a href="#work" className="button button-primary">
-            View selected work
+          <a href="#work" className="button button-primary" data-magnetic>
+            <RollText>View selected work</RollText>
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>
           <ResumeLink />
         </div>
+        <dl className="hero-stats">
+          {stats.map(({ label, value }) => {
+            const [, digits = "0", suffix = ""] =
+              value.match(/^(\d+)(.*)$/) ?? [];
+            return (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>
+                  {/* Screen readers and no-CSS views get the real value; the
+                      animated counter is decorative. */}
+                  <span className="sr-only">{value}</span>
+                  <span
+                    className="count"
+                    aria-hidden="true"
+                    data-suffix={suffix}
+                    style={
+                      {
+                        "--to": Number(digits),
+                        "--chars": value.length,
+                      } as CSSProperties
+                    }
+                  />
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
         <p className="location">
           <MapPin size={14} aria-hidden="true" />
-          Islamabad, Pakistan
+          {profile.location}
         </p>
       </div>
       <div className="hero-aside">

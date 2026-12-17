@@ -2,6 +2,9 @@
 import { useEffect } from "react";
 export default function SectionMotion() {
   useEffect(() => {
+    // The whole page hydrates in one pass, so this marks it interactive.
+    // Browser tests wait for it before acting within the first moments.
+    document.documentElement.dataset.ready = "true";
     if (!("IntersectionObserver" in window)) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let observer: IntersectionObserver | undefined;
@@ -25,7 +28,7 @@ export default function SectionMotion() {
       );
       document
         .querySelectorAll(
-          ".section-heading, .project-row, .expertise-item, .experience-row, .about-layout, .demo-intro",
+          ".section-heading, .project-row, .expertise-item, .experience-row, .about-layout, .demo-intro, .contact-layout",
         )
         .forEach((element) => observer?.observe(element));
     };

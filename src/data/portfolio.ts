@@ -1,8 +1,14 @@
-// Professional facts verified against Downloads/Hassan SQA .pdf.
+// Professional facts match resume/resume.html (the generated, ATS-friendly
+// resume). Its source was Downloads/Hassan SQA .pdf, extended on 2026-12-17
+// with facts Hassan confirmed: Playwright, MongoDB Compass, Mixpanel, GitHub,
+// VS Code, AI agents, 2+ years, and 50+ apps.
 // Examples below are explicitly illustrative; no outcomes or defects are claimed.
 export const profile = {
   name: "Muhammad Hassan Sheikh",
   title: "SQA Engineer",
+  // QA since December 2024 (Codes Orbit internship, then Ninesol).
+  experience: "2+ years",
+  appsTested: "50+",
   location: "Islamabad, Pakistan",
   email: "Shhassan699@gmail.com",
   phone: "+92 335 5774061",
@@ -38,6 +44,8 @@ export const projects = [
       "Switch models within a conversation, then revisit its history. Check the active model, preserved messages, and clear feedback when a response is delayed.",
     focus: ["Model switching", "Subscriptions", "Chat continuity"],
     map: ["Choose a model", "Validate the response", "Review the history"],
+    flow: "column",
+    coverageNote: "Consistency across models & devices",
   },
   {
     id: "offerlanded",
@@ -65,6 +73,8 @@ export const projects = [
       "Apply to a filtered job listing, then inspect the candidate status and employer dashboard. Check that both views describe the same application state.",
     focus: ["Search & filters", "Application journeys", "Hiring status"],
     map: ["Candidate", "Application status", "Employer"],
+    flow: "row",
+    coverageNote: "Two perspectives. One shared journey.",
   },
   {
     id: "soapsuds",
@@ -92,6 +102,8 @@ export const projects = [
       "Review a consultation recording and revisit the associated history. Check that the record belongs to the correct patient and is accessible only to the intended user.",
     focus: ["Consultations", "Audio recording", "Data integrity"],
     map: ["Consultation", "Recording & suggestions", "Medical history"],
+    flow: "column",
+    coverageNote: "Reliability with privacy in mind",
   },
 ];
 export type Project = (typeof projects)[number];
@@ -109,6 +121,24 @@ export const additionalProducts = [
   "FalkonData",
 ];
 
+// Shown in the scrolling toolkit band; every item appears in Expertise.
+export const toolkit = [
+  "Playwright",
+  "Cypress",
+  "Postman",
+  "Jira",
+  "Firebase Test Lab",
+  "Firebase Crashlytics",
+  "MongoDB Compass",
+  "Mixpanel",
+  "JMeter",
+  "OWASP ZAP",
+  "GitHub",
+  "VS Code",
+  "AI agents",
+  "Android & iOS",
+];
+
 export const expertise = [
   {
     title: "Web & Mobile Quality",
@@ -117,10 +147,22 @@ export const expertise = [
     tools: ["Android & iOS", "Firebase Test Lab", "Firebase Crashlytics"],
   },
   {
-    title: "API & Automation",
+    title: "API & Data Validation",
     description:
-      "Check request and response behavior, error handling, and the connections between interfaces and services. Use JavaScript with Cypress for browser automation.",
-    tools: ["Postman", "Cypress", "JavaScript"],
+      "Check request and response behavior and error handling, inspect stored data behind the interface, and use product analytics to investigate user errors, tracked events, and subscription-plan activity.",
+    tools: ["Postman", "MongoDB Compass", "Mixpanel"],
+  },
+  {
+    title: "Test Automation",
+    description:
+      "Automate repetitive test cases with Playwright scripts built through AI-assisted coding, and run browser checks with Cypress in JavaScript, freeing time for deeper exploratory testing.",
+    tools: ["Playwright", "Cypress", "JavaScript"],
+  },
+  {
+    title: "Dev Tools & AI Workflow",
+    description:
+      "Work in the same tools as the development team: Git and GitHub for version control and collaboration, VS Code for writing test scripts, and AI agents to speed up automation and test creation.",
+    tools: ["Git", "GitHub", "VS Code", "AI agents"],
   },
   {
     title: "Performance & Security",
@@ -132,7 +174,7 @@ export const expertise = [
     title: "Test Design & Delivery",
     description:
       "Turn requirements and edge cases into clear test plans, test cases, and actionable bug reports. Track defects and collaborate with developers and designers in Agile teams.",
-    tools: ["Jira", "Git", "Agile / Scrum", "SDLC / STLC"],
+    tools: ["Jira", "Agile / Scrum", "SDLC / STLC"],
   },
 ];
 
@@ -145,9 +187,11 @@ export const experiences = [
     end: null,
     dates: "March 2025 — Present",
     points: [
-      "Manual testing across more than ten web, Android, and iOS applications.",
+      "Manual testing across 50+ web, Android, and iOS applications, taking each from first build to a confident release.",
       "Android device testing with Firebase Test Lab and stability monitoring with Firebase Crashlytics.",
       "AI-feature testing across chatbots, transcription, and recommendation workflows.",
+      "Playwright automation for repetitive test cases, built with AI-assisted coding.",
+      "Data checks in MongoDB Compass, and Mixpanel analysis of user errors, tracked events, and subscription plans.",
       "Test cases, test plans, and bug reports in Jira; close collaboration with developers and designers in Agile teams.",
     ],
   },

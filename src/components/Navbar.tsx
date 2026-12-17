@@ -192,6 +192,7 @@ export default function Navbar() {
           ))}
         </div>
       </nav>
+      <span className="scroll-progress" aria-hidden="true" />
     </header>
   );
 }

@@ -65,6 +65,9 @@ for (const width of [360, 390, 768, 1440]) {
       await page.evaluate(() =>
         Array.from(document.querySelectorAll("main *"))
           .filter((element) => {
+            // Marquee items scroll inside a clipped band by design; the band
+            // itself is still checked.
+            if (element.parentElement?.closest("[data-marquee]")) return false;
             const rect = element.getBoundingClientRect();
             return (
               rect.width > 0 &&
@@ -211,6 +214,14 @@ test("workflow responds to keyboard focus and project details close correctly", 
     await trigger.click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(name);
+    // Scan only after the opening fade, or axe measures half-faded text.
+    await dialog.evaluate((element) =>
+      Promise.all(
+        element
+          .getAnimations({ subtree: true })
+          .map((animation) => animation.finished),
+      ),
+    );
     expect(
       (
         await new AxeBuilder({ page })
@@ -329,6 +340,17 @@ test("legacy routes preserve links to the redesigned sections and social assets 
     await page.goto(`/${route}`);
     await expect(page).toHaveURL(new RegExp(`/#${hash}$`));
   }
+  const structuredData = JSON.parse(
+    (await page
+      .locator('script[type="application/ld+json"]')
+      .textContent()) ?? "{}",
+  );
+  expect(structuredData).toMatchObject({
+    "@type": "Person",
+    name: "Muhammad Hassan Sheikh",
+    jobTitle: "SQA Engineer",
+    sameAs: ["https://www.linkedin.com/in/hassan-sheikh-1a2b72185"],
+  });
   for (const asset of ["/icon.svg", "/opengraph-image"]) {
     expect((await request.get(asset)).status()).toBe(200);
   }

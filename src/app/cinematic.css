@@ -1,0 +1,576 @@
+/* ===========================================================================
+   Cinematic layer — motion designed like a title sequence, not a web page.
+
+   Choreography (first visit, ms from first paint)
+     0–980      Title card: checks type on, counter runs 0 → 100%
+     960–1560   Curtain 1 (stage) wipes up; curtain 2 (teal) follows at 1080
+     1250 →     --intro: hero letters spring up in 3D as the curtains clear
+     +520 →     "every angle." letters snap upright from assorted angles
+     +900 →     Scan line sweeps the headline
+   Repeat visit in the session ("skip") or reduced motion: no title card and
+   --intro is 0. Input during the card ("cut"): the card disappears at once
+   while the hero keeps its timing, so nothing moves under a click.
+
+   Curves: --spring is a sampled damped spring (one overshoot, quick settle);
+   --ease-in-out-expo drives the curtains; --ease (out-expo) drives entrances.
+   =========================================================================== */
+
+:root {
+  --intro: 1250ms;
+  --stage: #0f1a18;
+  --stage-ink: #f3f1ea;
+  --stage-key: #6fd8c4;
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+  --spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.121,
+    1.149 24.3%,
+    1.159,
+    1.163,
+    1.161,
+    1.154 29.9%,
+    1.129 32.8%,
+    1.051 39.6%,
+    1.017 43.1%,
+    0.991,
+    0.977 51%,
+    0.974 53.8%,
+    0.975 57.1%,
+    0.997 69.8%,
+    1.003 76.9%,
+    1
+  );
+}
+:root[data-intro="skip"] {
+  --intro: 0ms;
+}
+
+/* ---- 1. Title sequence ------------------------------------------------- */
+@property --load {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro {
+    visibility: visible;
+    animation: intro-end 1ms 1760ms forwards;
+  }
+}
+:root[data-intro="skip"] .intro,
+:root[data-intro="cut"] .intro {
+  display: none;
+}
+@keyframes intro-end {
+  to {
+    visibility: hidden;
+  }
+}
+/* Curtain 2: the teal layer revealed by, then following, the stage panel. */
+.intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  clip-path: inset(0 0 0 0);
+  animation: wipe-up 640ms 1080ms var(--ease-in-out-expo) forwards;
+}
+.intro-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(24px, 5vw, 64px);
+  background: var(--stage);
+  color: var(--stage-ink);
+  clip-path: inset(0 0 0 0);
+  animation: wipe-up 620ms 960ms var(--ease-in-out-expo) forwards;
+}
+@keyframes wipe-up {
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+.intro-top,
+.intro-log,
+.intro-bottom {
+  animation: lift 620ms 960ms var(--ease-in-out-expo) forwards;
+}
+@keyframes lift {
+  to {
+    transform: translateY(-48px);
+  }
+}
+.intro-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #a9bdb7;
+}
+.intro-mark {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  color: var(--stage-ink);
+}
+.intro-mark span {
+  color: var(--stage-key);
+}
+.intro-log {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono), monospace;
+  font-size: clamp(14px, 1.6vw, 18px);
+  color: #cfd8d4;
+}
+/* Typewriter: a stepped clip reveals each log line. */
+.intro-log li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  clip-path: inset(0 100% 0 0);
+  animation: type-on 360ms steps(22, end) forwards;
+}
+.intro-log li:nth-child(1) {
+  animation-delay: 100ms;
+}
+.intro-log li:nth-child(2) {
+  animation-delay: 270ms;
+}
+.intro-log li:nth-child(3) {
+  animation-delay: 440ms;
+}
+.intro-log li:nth-child(4) {
+  animation-delay: 610ms;
+}
+@keyframes type-on {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.intro-check {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--stage);
+  background: var(--stage-key);
+  font-size: 12px;
+  scale: 0;
+  animation: pop 560ms var(--spring) forwards;
+}
+.intro-log li:nth-child(1) .intro-check {
+  animation-delay: 300ms;
+}
+.intro-log li:nth-child(2) .intro-check {
+  animation-delay: 470ms;
+}
+.intro-log li:nth-child(3) .intro-check {
+  animation-delay: 640ms;
+}
+.intro-log li:nth-child(4) .intro-check {
+  animation-delay: 810ms;
+}
+@keyframes pop {
+  to {
+    scale: 1;
+  }
+}
+.intro-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+.intro-status {
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--stage-key);
+  clip-path: inset(0 100% 0 0);
+  animation: type-on 320ms steps(17, end) 840ms forwards;
+}
+.intro-count {
+  font-size: clamp(72px, 13vw, 184px);
+  font-weight: 600;
+  line-height: 0.82;
+  letter-spacing: -0.065em;
+  font-variant-numeric: tabular-nums;
+  counter-reset: load var(--load);
+  animation: load 900ms cubic-bezier(0.65, 0, 0.35, 1) 40ms both;
+}
+.intro-count::after {
+  content: counter(load) "%";
+}
+@keyframes load {
+  from {
+    --load: 0;
+  }
+  to {
+    --load: 100;
+  }
+}
+.intro-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--stage-key);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation: bar 900ms cubic-bezier(0.65, 0, 0.35, 1) 40ms forwards;
+}
+@keyframes bar {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---- 2. Hero choreography, keyed to the curtains ----------------------- */
+.hero-label {
+  animation-delay: var(--intro);
+}
+.hero-description {
+  animation-delay: calc(var(--intro) + 260ms);
+}
+.hero-actions {
+  animation-delay: calc(var(--intro) + 340ms);
+}
+.hero-stats {
+  animation-delay: calc(var(--intro) + 420ms);
+}
+.hero .location {
+  animation-delay: calc(var(--intro) + 520ms);
+}
+.hero-stats div:nth-child(1) dd {
+  animation-delay: calc(var(--intro) + 480ms);
+}
+.hero-stats div:nth-child(2) dd {
+  animation-delay: calc(var(--intro) + 560ms);
+}
+.hero-stats div:nth-child(3) dd {
+  animation-delay: calc(var(--intro) + 640ms);
+}
+.hero-stats div:nth-child(1) .count {
+  animation-delay: calc(var(--intro) + 500ms);
+}
+.hero-stats div:nth-child(2) .count {
+  animation-delay: calc(var(--intro) + 580ms);
+}
+.hero-stats div:nth-child(3) .count {
+  animation-delay: calc(var(--intro) + 660ms);
+}
+/* The process panel rises with a focus pull. Vertical translation only, so
+   its measured indicators stay accurate and narrow layouts never overflow;
+   no clipping, so its controls stay clickable throughout. */
+.hero-aside {
+  animation: aside-in 1100ms var(--ease) backwards;
+  animation-delay: calc(var(--intro) + 380ms);
+}
+@keyframes aside-in {
+  from {
+    transform: translateY(32px);
+    filter: blur(10px);
+    opacity: 0.45;
+  }
+  60% {
+    filter: blur(0);
+  }
+}
+.hero h1::after {
+  animation-delay: calc(var(--intro) + 900ms);
+}
+
+/* ---- 3. Kinetic headline ----------------------------------------------- */
+.kinetic {
+  display: block;
+}
+.kinetic .hero-line {
+  perspective: 700px;
+  /* Headroom so tilted letters are not cropped by the mask. */
+  padding-top: 0.14em;
+  margin-top: -0.14em;
+}
+.kw {
+  display: inline-block;
+  white-space: nowrap;
+}
+.ch {
+  display: inline-block;
+  transform-origin: 50% 85%;
+  animation: char-in 1150ms var(--spring) backwards;
+  animation-delay: calc(var(--intro) + 40ms + var(--c) * 22ms);
+}
+@keyframes char-in {
+  0% {
+    transform: translateY(112%) rotateX(-80deg);
+    filter: blur(8px);
+  }
+  55% {
+    filter: blur(0);
+  }
+}
+/* "every angle.": each letter arrives at its own angle, then springs true. */
+.hero-line.accent .ch {
+  animation:
+    char-in 1150ms var(--spring) backwards,
+    angle-settle 1100ms var(--spring) backwards;
+  animation-delay:
+    calc(var(--intro) + 40ms + var(--c) * 22ms),
+    calc(var(--intro) + 420ms + var(--c) * 18ms);
+  transition: rotate 700ms var(--spring);
+}
+@keyframes angle-settle {
+  from {
+    rotate: var(--a);
+  }
+}
+.hero h1:hover .accent .ch {
+  rotate: calc(var(--a) * 0.45);
+}
+
+/* ---- 4. Depth numerals behind section titles --------------------------- */
+.section-heading {
+  position: relative;
+  isolation: isolate;
+}
+.section-heading::before {
+  content: attr(data-number);
+  /* Same numeral, hidden from assistive technology where supported. */
+  content: attr(data-number) / "";
+  position: absolute;
+  right: 0;
+  top: -0.42em;
+  z-index: -1;
+  font-size: clamp(110px, 15vw, 230px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.07em;
+  color: transparent;
+  -webkit-text-stroke: 1px #cdd5cc;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---- 5. Manifesto stage: scroll-scrubbed words ------------------------- */
+.manifesto {
+  position: relative;
+  overflow: hidden;
+  background: var(--stage);
+  color: var(--stage-ink);
+  padding-block: clamp(96px, 14vw, 180px);
+}
+.manifesto::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 85% 15%,
+      rgb(111 216 196 / 0.12),
+      transparent 40%
+    ),
+    radial-gradient(rgb(243 241 234 / 0.06) 1px, transparent 1.3px);
+  background-size:
+    100% 100%,
+    26px 26px;
+}
+.manifesto-inner {
+  position: relative;
+}
+.manifesto-eyebrow {
+  color: var(--stage-key);
+}
+.manifesto-eyebrow span {
+  color: var(--stage-key);
+}
+.manifesto-text {
+  max-width: 1080px;
+  margin-top: 34px;
+  font-size: clamp(30px, 4.6vw, 64px);
+  font-weight: 520;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  text-wrap: pretty;
+  view-timeline-name: --manifesto;
+}
+.scrub {
+  color: var(--stage-ink);
+}
+.scrub-key {
+  color: var(--stage-key);
+}
+@supports (animation-timeline: view()) {
+  /* Unlit words still meet the 3:1 large-text contrast minimum. */
+  .manifesto-text .scrub {
+    color: #66726e;
+    animation: lit linear both;
+    animation-timeline: --manifesto;
+    animation-range: cover calc(10% + var(--w) * 28% / var(--n)) cover
+      calc(17% + var(--w) * 28% / var(--n));
+  }
+  .manifesto-text .scrub-key {
+    animation-name: lit-key;
+  }
+}
+@keyframes lit {
+  to {
+    color: var(--stage-ink);
+  }
+}
+@keyframes lit-key {
+  to {
+    color: var(--stage-key);
+  }
+}
+
+/* ---- 6. Stage reveals: full-bleed sections open as they enter ---------- */
+@supports (animation-timeline: view()) {
+  .manifesto,
+  .demo-section,
+  .contact-section {
+    animation: stage-open linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 85%;
+  }
+}
+@keyframes stage-open {
+  from {
+    clip-path: inset(0 5% 0 5% round 36px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+
+/* ---- 7. Text roll ------------------------------------------------------ */
+.roll {
+  display: inline-grid;
+  overflow: visible clip;
+  vertical-align: top;
+}
+.roll-a,
+.roll-b {
+  grid-area: 1 / 1;
+  white-space: pre;
+}
+.rc {
+  display: inline-block;
+  transition: transform 560ms var(--ease);
+  transition-delay: calc(var(--i) * 14ms);
+}
+.roll-b .rc {
+  transform: translateY(115%);
+}
+:is(a, button):is(:hover, :focus-visible) > .roll .roll-a .rc {
+  transform: translateY(-115%);
+}
+:is(a, button):is(:hover, :focus-visible) > .roll .roll-b .rc {
+  transform: translateY(0);
+}
+
+/* ---- 8. Cursor lens (spring-lagged ring; the system cursor stays) ------ */
+.cursor-lens {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 90;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms;
+  will-change: transform;
+}
+.cursor-lens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  /* A faint light halo keeps the ring visible on the dark stage. */
+  box-shadow: 0 0 0 1px rgb(250 249 246 / 0.35);
+  transition:
+    scale 480ms var(--spring),
+    background-color 260ms,
+    border-color 260ms;
+}
+.cursor-lens[data-visible="true"] {
+  opacity: 1;
+}
+.cursor-lens[data-state="active"]::before {
+  scale: 1.9;
+  border-color: rgb(24 87 78 / 0.45);
+  background-color: rgb(24 87 78 / 0.1);
+}
+.cursor-lens[data-pressed="true"]::before {
+  scale: 0.8;
+}
+.cursor-lens[data-state="active"][data-pressed="true"]::before {
+  scale: 1.5;
+}
+@media (hover: none), (pointer: coarse) {
+  .cursor-lens {
+    display: none;
+  }
+}
+
+@media (max-width: 759px) {
+  .section-heading::before {
+    font-size: 104px;
+    top: -0.3em;
+  }
+  .intro-top span:last-child {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .cursor-lens {
+    display: none;
+  }
+  .manifesto-text .scrub {
+    color: var(--stage-ink);
+  }
+  .manifesto-text .scrub-key {
+    color: var(--stage-key);
+  }
+  .hero h1:hover .accent .ch {
+    rotate: none;
+  }
+  .roll-b {
+    display: none;
+  }
+  .rc {
+    transform: none !important;
+  }
+}

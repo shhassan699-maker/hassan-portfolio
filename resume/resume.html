@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<!--
+  ATS-friendly, one-page source for public/hassan-sheikh-resume.pdf.
+  Rebuild with: npm run resume   (the build fails if it runs past one page)
+
+  ATS rules: one column, standard section names, real text only (no images,
+  icons, tables, text boxes, or header/footer regions), a common font, the
+  same "Mon YYYY" date style throughout, and skills named in full the way job
+  posts name them.
+
+  Voice: written the way a tester talks about their work. Plain verbs, real
+  specifics, varied sentence lengths, no stock resume filler.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Muhammad Hassan Sheikh - SQA Engineer - Resume</title>
+    <meta name="author" content="Muhammad Hassan Sheikh" />
+    <meta
+      name="description"
+      content="SQA Engineer resume: manual and exploratory testing, Playwright and Cypress automation, API testing, mobile and AI-feature testing."
+    />
+    <style>
+      @page {
+        size: A4;
+        margin: 11mm 14mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 9.6pt;
+        line-height: 1.32;
+        color: #111;
+      }
+      h1 {
+        margin: 0;
+        font-size: 19pt;
+        letter-spacing: 0.2pt;
+      }
+      .headline {
+        margin: 1pt 0 0;
+        font-size: 10.5pt;
+        font-weight: bold;
+        color: #18574e;
+      }
+      .contact {
+        margin: 3pt 0 0;
+        font-size: 9.2pt;
+      }
+      h2 {
+        margin: 9pt 0 4pt;
+        padding-bottom: 1.5pt;
+        font-size: 10.2pt;
+        text-transform: uppercase;
+        letter-spacing: 0.6pt;
+        color: #18574e;
+        border-bottom: 1pt solid #18574e;
+        break-after: avoid;
+      }
+      p {
+        margin: 0;
+      }
+      ul {
+        margin: 2pt 0 0;
+        padding-left: 13pt;
+      }
+      li {
+        margin: 0 0 1.6pt;
+      }
+      .role {
+        margin-top: 6pt;
+        break-inside: avoid;
+      }
+      .role:first-of-type {
+        margin-top: 0;
+      }
+      .role-title {
+        font-weight: bold;
+        font-size: 10pt;
+      }
+      .role-meta {
+        color: #333;
+      }
+      .skills p {
+        margin-bottom: 1.6pt;
+      }
+      .project {
+        margin-bottom: 3pt;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Muhammad Hassan Sheikh</h1>
+    <p class="headline">SQA Engineer | Manual &amp; Automation Testing | Web, Mobile &amp; API</p>
+    <p class="contact">
+      Islamabad, Pakistan | +92 335 5774061 | Shhassan699@gmail.com |
+      linkedin.com/in/hassan-sheikh-1a2b72185
+    </p>
+
+    <h2>Summary</h2>
+    <p>
+      SQA Engineer with 2+ years of testing web, Android, and iOS apps, and 50+
+      apps released so far. I like digging into a product to find the issues
+      other people miss, then writing them up clearly enough that a developer can
+      fix them the same day. Most of my work is manual and exploratory testing
+      and API checks in Postman, and I use Playwright to automate the repetitive
+      regression runs.
+    </p>
+
+    <h2>Skills</h2>
+    <div class="skills">
+      <p>
+        <strong>Testing:</strong> Manual Testing, Exploratory Testing, Functional
+        Testing, Regression Testing, Smoke Testing, End-to-End Testing, Usability
+        Testing, Compatibility Testing, Mobile Testing, AI Feature Testing
+      </p>
+      <p>
+        <strong>Automation &amp; API:</strong> Playwright, Cypress, JavaScript,
+        Postman, API Testing, JMeter, OWASP ZAP
+      </p>
+      <p>
+        <strong>Tools:</strong> Jira, Git, GitHub, VS Code, MongoDB Compass,
+        Mixpanel, Firebase Test Lab, Firebase Crashlytics, AI agents
+      </p>
+      <p>
+        <strong>Process:</strong> Test Plans, Test Cases, Bug Reports, Defect
+        Tracking, Agile, Scrum, SDLC, STLC
+      </p>
+    </div>
+
+    <h2>Experience</h2>
+    <div class="role">
+      <p class="role-title">Software Quality Assurance Engineer</p>
+      <p class="role-meta">Ninesol Technologies | Islamabad, Pakistan | Mar 2025 - Present</p>
+      <ul>
+        <li>
+          Test web, Android, and iOS apps from the first build through release.
+          More than 50 have shipped so far, from AI chat tools to telemedicine.
+        </li>
+        <li>
+          Built Playwright scripts, with help from AI coding agents in VS Code, to
+          take over the repetitive regression checks so I have more time for
+          exploratory testing.
+        </li>
+        <li>
+          Run builds on real Android devices in Firebase Test Lab to catch crashes
+          and slowdowns before users see them, and watch Crashlytics reports,
+          which helped the team raise its crash-free session rate.
+        </li>
+        <li>
+          Check the stored data behind a screen in MongoDB Compass, and go through
+          Mixpanel events to trace user errors and subscription plan activity.
+        </li>
+        <li>
+          Test AI features like chatbots, speech-to-text, and recommendations,
+          making sure answers are accurate and the flows hold up.
+        </li>
+        <li>
+          Write test plans, test cases, and bug reports in Jira around our sprint
+          cycle, and work with developers and designers on test strategy and on
+          smoothing out the user experience.
+        </li>
+      </ul>
+    </div>
+    <div class="role">
+      <p class="role-title">Software Quality Assurance Intern</p>
+      <p class="role-meta">Codes Orbit | Islamabad, Pakistan | Dec 2024 - Mar 2025</p>
+      <ul>
+        <li>
+          Did manual and exploratory testing on web and mobile apps, and logged
+          each defect with clear steps to reproduce it.
+        </li>
+        <li>
+          Tested APIs in Postman: requests and responses, error handling, and how
+          the API behaved when things went wrong.
+        </li>
+        <li>
+          Ran regression, usability, and compatibility testing across different
+          devices and platforms, and worked with developers and other QAs to
+          tighten up our testing workflow.
+        </li>
+      </ul>
+    </div>
+
+    <h2>Projects</h2>
+    <p class="project">
+      <strong>GetChatly</strong> (AI chat platform, web and mobile): Tested model
+      switching between GPT-4, GPT-4o, DeepSeek, and Gemini, the full sign-up to
+      payment subscription flow, and chat history on both web and mobile.
+    </p>
+    <p class="project">
+      <strong>OfferLanded</strong> (recruitment platform, web and mobile):
+      End-to-end testing of job search, applications, offers, and hiring status,
+      checking that the candidate and employer sides always showed the same thing.
+    </p>
+    <p class="project">
+      <strong>SoapSuds</strong> (telemedicine app, web and mobile): Tested virtual
+      consultations, audio recording, and automated medicine suggestions, with
+      extra care around how patient records were stored and who could see them.
+    </p>
+    <p class="project">
+      <strong>Also tested:</strong> Flight Tracker, AI Transcribe, PDF Printer,
+      Time Warp Scan, Passport Photo Maker, Deen, Moto Rider &amp; Driver,
+      Artostream, Ezy Captures, and FalkonData.
+    </p>
+
+    <h2>Education</h2>
+    <p class="role-title">Bachelor of Science in Software Engineering</p>
+    <p class="role-meta">Iqra University | Islamabad, Pakistan | Feb 2021 - Feb 2025</p>
+  </body>
+</html>

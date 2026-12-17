@@ -2,6 +2,7 @@ import { ArrowUpRight, Mail } from "lucide-react";
 import { profile } from "@/data/portfolio";
 import ResumeLink from "./ResumeLink";
 import CopyEmail from "./CopyEmail";
+import RevealWords from "./RevealWords";
 export default function Contact() {
   return (
     <section
@@ -17,15 +18,19 @@ export default function Contact() {
         <div className="contact-layout">
           <div>
             <h2 id="contact-title">
-              Let’s build confidence
-              <br />
-              in your next release.
+              <RevealWords
+                lines={["Let’s build confidence", "in your next release."]}
+              />
             </h2>
             <p>
               Have a product to discuss or a quality challenge to explore?
               <br className="desktop-break" /> I’d be glad to connect.
             </p>
-            <a className="contact-email" href={`mailto:${profile.email}`}>
+            <a
+              className="contact-email"
+              href={`mailto:${profile.email}`}
+              data-magnetic
+            >
               <Mail className="email-symbol" aria-hidden="true" size={23} />
               <span><small>EMAIL ME</small>{profile.email}</span>
               <ArrowUpRight aria-hidden="true" size={24} />

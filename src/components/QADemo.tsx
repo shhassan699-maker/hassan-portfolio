@@ -4,6 +4,7 @@ import { ArrowUpRight, Braces, RotateCcw } from "lucide-react";
 import { scenarios } from "@/data/portfolio";
 import { useSlidingIndicator } from "@/hooks/useSlidingIndicator";
 import StatePanels from "./StatePanels";
+import RevealWords from "./RevealWords";
 export default function QADemo() {
   const [selected, setSelected] = useState(0);
   const [feedback, setFeedback] = useState("");
@@ -20,9 +21,7 @@ export default function QADemo() {
             <Braces size={17} aria-hidden="true" /> A LITTLE QA THINKING
           </p>
           <h2 id="demo-title">
-            One journey.
-            <br />
-            Different conditions.
+            <RevealWords lines={["One journey.", "Different conditions."]} />
           </h2>
           <p>
             A good test looks beyond what happens when everything goes right.

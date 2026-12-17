@@ -1,14 +1,14 @@
 /* Shared patterns: feedback, selection, fixed-size panel switches, and entrance. */
 .hero-label,
-.hero h1,
 .hero-description,
 .hero-actions,
+.hero-stats,
 .hero-aside,
 .hero .location {
   animation: entrance var(--motion-entrance) var(--ease) backwards;
 }
-.hero h1 {
-  animation-delay: var(--motion-stagger);
+.hero-stats {
+  animation-delay: calc(var(--motion-stagger) * 3);
 }
 .hero-description {
   animation-delay: calc(var(--motion-stagger) * 2);
@@ -19,15 +19,17 @@
 .hero-aside {
   animation-delay: calc(var(--motion-stagger) * 4);
 }
-.hero-actions:focus-within,
-.hero-aside:focus-within {
+/* Keyboard focus settles an entrance at once so focus rings never slide.
+   Only keyboard focus: a mouse press must not snap content mid-click. */
+.hero-actions:has(:focus-visible),
+.hero-aside:has(:focus-visible) {
   animation: none;
 }
 .section-entered {
   animation: entrance var(--motion-entrance) var(--ease) backwards;
   animation-delay: calc(var(--reveal-order, 0) * var(--motion-stagger));
 }
-.section-entered:focus-within {
+.section-entered:has(:focus-visible) {
   animation: none;
 }
 @keyframes entrance {
@@ -458,6 +460,194 @@
     opacity: 1;
   }
 }
+/* Headline letters: see cinematic.css. A scan line sweeps once. */
+@keyframes line-up {
+  from {
+    transform: translateY(108%);
+  }
+}
+.hero h1::after {
+  animation: scan 1500ms 760ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes scan {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+/* Stats rise in sequence after the buttons. */
+.hero-stats dd {
+  animation: stat-up 760ms var(--ease) backwards;
+}
+.hero-stats div:nth-child(1) dd {
+  animation-delay: 320ms;
+}
+.hero-stats div:nth-child(2) dd {
+  animation-delay: 400ms;
+}
+.hero-stats div:nth-child(3) dd {
+  animation-delay: 480ms;
+}
+@keyframes stat-up {
+  from {
+    transform: translateY(40%);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 -20% 0);
+  }
+}
+/* Reading progress, driven by the scroll position itself (no JavaScript). */
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+/* Toolkit band: two identical tracks loop seamlessly. */
+.marquee-track {
+  animation: marquee 38s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* ---- Advanced motion ---------------------------------------------------- */
+/* Stats count up from zero (registered --num interpolates as an integer). */
+.count {
+  animation: count-up 1700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.hero-stats div:nth-child(1) .count {
+  animation-delay: 340ms;
+}
+.hero-stats div:nth-child(2) .count {
+  animation-delay: 420ms;
+}
+.hero-stats div:nth-child(3) .count {
+  animation-delay: 500ms;
+}
+@keyframes count-up {
+  from {
+    --num: 0;
+  }
+}
+/* Section headings: masked words rise in sequence on entry. */
+.section-entered .word > span {
+  animation: line-up 820ms var(--ease) backwards;
+  animation-delay: calc(80ms + var(--word, 0) * 45ms);
+}
+/* Project testing flow: nodes light up step by step, dots pulse once. */
+.section-entered .coverage-step {
+  animation: node-in 620ms var(--ease) backwards;
+}
+.section-entered .coverage-step:nth-child(1) {
+  animation-delay: 220ms;
+}
+.section-entered .coverage-step:nth-child(2) {
+  animation-delay: 360ms;
+}
+.section-entered .coverage-step:nth-child(3) {
+  animation-delay: 500ms;
+}
+.section-entered .coverage-bottom {
+  animation: entrance 620ms 640ms var(--ease) backwards;
+}
+@keyframes node-in {
+  from {
+    transform: translateY(10px) scale(0.97);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(-12px);
+  }
+}
+.section-entered .node-dot {
+  animation: dot-pulse 1400ms 700ms ease-out backwards;
+}
+@keyframes dot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(24 87 78 / 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 9px rgb(24 87 78 / 0);
+  }
+}
+/* Expertise tool labels cascade in after their card. */
+.section-entered .tool-labels li {
+  animation: chip-in 520ms var(--ease) backwards;
+  animation-delay: calc(
+    var(--reveal-order, 0) * var(--motion-stagger) + 260ms + var(--chip, 0) *
+      55ms
+  );
+}
+@keyframes chip-in {
+  from {
+    transform: translateY(6px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(-6px);
+  }
+}
+/* Experience: role dots fill as each role enters. */
+.section-entered .timeline-dot {
+  animation: dot-fill 900ms 200ms var(--ease) forwards;
+}
+@keyframes dot-fill {
+  0% {
+    box-shadow: 0 0 0 0 rgb(24 87 78 / 0.4);
+  }
+  60% {
+    background: var(--accent);
+  }
+  100% {
+    background: var(--accent);
+    box-shadow: 0 0 0 7px rgb(24 87 78 / 0);
+  }
+}
+/* Scroll-driven: the timeline spine draws and the hero backdrop drifts. */
+@supports (animation-timeline: view()) {
+  .experience-row:not(:last-child)::after {
+    animation: spine linear both;
+    animation-timeline: view();
+    animation-range: entry 40% cover 60%;
+  }
+  main::before {
+    animation: backdrop-drift linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 900px;
+  }
+}
+@keyframes spine {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes backdrop-drift {
+  to {
+    transform: translateY(140px);
+    opacity: 0;
+  }
+}
+
 @media (max-width: 759px) {
   .mobile-links {
     opacity: 1;
@@ -500,6 +690,7 @@
   .hero h1,
   .hero-description,
   .hero-actions,
+  .hero-stats,
   .hero-aside,
   .hero .location,
   .section-entered {
@@ -508,6 +699,29 @@
   }
   .state-panel {
     transform: none;
+  }
+  .scroll-progress {
+    display: none;
+  }
+  .marquee {
+    mask-image: none;
+  }
+  .marquee-track {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .marquee-track[aria-hidden="true"] {
+    display: none;
+  }
+  [data-magnetic][data-magnetic] {
+    translate: none;
+  }
+  [data-tilt] {
+    transform: none;
+  }
+  .timeline-dot {
+    background: var(--accent);
   }
   .text-action svg,
   .button svg,
